@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء فاتورة - تطبيق المبيعات</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📄 إنشاء فاتورة</h1>
+            <p>إنشاء فواتير احترافية مع حساب الرصيد تلقائياً</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-links">
+            <a href="/invoice" class="nav-link" style="background: var(--primary);">📄 صفحة الفاتورة</a>
+            <a href="/admin" class="nav-link">⚙️ لوحة التحكم</a>
+        </div>
+
+        <!-- Customer Selection -->
+        <div class="card">
+            <div class="card-header flex-between">
+                <h2 class="card-title">بيانات العميل</h2>
+                <div class="form-group" style="width: 200px;">
+                    <select id="invoice-type" class="form-select"
+                        style="background-color: var(--bg-secondary); border-color: var(--primary);">
+                        <option value="sale">فاتورة بيع</option>
+                        <option value="return">فاتورة مرتجع (إشعار دائن)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">اختر العميل</label>
+                    <select id="customer-select" class="form-select" required>
+                        <option value="">-- اختر عميل --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">الرصيد الحالي</label>
+                    <input type="text" id="customer-balance-display" class="form-input" readonly value="0.00 ج.م">
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Items -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">إضافة أصناف</h2>
+            </div>
+            <div class="grid grid-3">
+                <div class="form-group">
+                    <label class="form-label">اختر الصنف</label>
+                    <select id="item-select" class="form-select">
+                        <option value="">-- اختر صنف --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">الكمية (كيلو)</label>
+                    <input type="number" id="item-quantity" class="form-input" placeholder="0.00" step="0.01"
+                        min="0.01">
+                </div>
+                <div class="form-group">
+                    <button id="add-item-btn" class="btn btn-primary w-full" style="margin-top: 1.8rem;">إضافة
+                        صنف</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Preview -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">معاينة الفاتورة</h2>
+            </div>
+
+            <!-- Previous Balance -->
+            <div id="previous-balance-section" class="hidden mb-2">
+                <div
+                    style="background: rgba(211, 47, 47, 0.1); padding: 1rem; border-radius: var(--radius-md); border-right: 4px solid var(--danger);">
+                    <div class="flex-between">
+                        <span style="color: var(--text-secondary); font-weight: 600;">الرصيد السابق
+                            المستحق:</span>
+                        <span id="previous-balance-amount"
+                            style="color: var(--danger); font-weight: 700; font-size: 1.2rem;">0.00 ج.م</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="table-container mb-2">
+                <table id="invoice-items-table">
+                    <thead>
+                        <tr>
+                            <th>اسم الصنف</th>
+                            <th>الكمية (كيلو)</th>
+                            <th>السعر/كيلو (ج.م)</th>
+                            <th>الإجمالي (ج.م)</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Financial Summary -->
+            <div
+                style="background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <div class="flex-between mb-1" style="padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);">
+                    <span style="color: var(--text-secondary);">إجمالي الأصناف:</span>
+                    <span id="items-subtotal" style="color: var(--text-primary); font-weight: 600;">0.00 ج.م</span>
+                </div>
+                <div class="flex-between mb-1" style="padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                    <span style="color: var(--text-secondary); font-weight: 600;">الإجمالي الكلي (الرصيد +
+                        الأصناف):</span>
+                    <span id="grand-total"
+                        style="color: var(--primary-lighter); font-weight: 700; font-size: 1.3rem;">0.00 ج.م</span>
+                </div>
+                <div class="form-group mt-2">
+                    <label class="form-label">المبلغ المدفوع (ج.م)</label>
+                    <input type="number" id="payment-amount" class="form-input" placeholder="0.00" step="0.01"
+                        value="0">
+                </div>
+                <div class="flex-between mt-2"
+                    style="padding: 1rem; background: rgba(211, 47, 47, 0.1); border-radius: var(--radius-md); border: 2px solid var(--danger);">
+                    <span style="color: var(--text-primary); font-weight: 700; font-size: 1.1rem;">الرصيد الجديد:</span>
+                    <span id="new-balance" style="color: var(--danger); font-weight: 800; font-size: 1.5rem;">0.00
+                        ج.م</span>
+                </div>
+            </div>
+
+            <div class="flex gap-2 mt-2">
+                <button id="create-invoice-btn" class="btn btn-success w-full" disabled>إنشاء الفاتورة</button>
+                <button id="download-pdf-btn" class="btn btn-accent w-full" disabled>تحميل PDF</button>
+            </div>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alert-container"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/invoice.js') }}"></script>
+</body>
+
+</html>

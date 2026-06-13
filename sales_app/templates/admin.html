@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - تطبيق المبيعات</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>⚙️ لوحة التحكم</h1>
+            <p>إدارة الأصناف والعملاء وعرض التقارير</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-links">
+            <a href="/invoice" class="nav-link">📄 صفحة الفاتورة</a>
+            <a href="/admin" class="nav-link" style="background: var(--primary);">⚙️ لوحة التحكم</a>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="items">📦 الأصناف</button>
+            <button class="tab" data-tab="customers">👥 العملاء</button>
+            <button class="tab" data-tab="insights">📊 التقارير</button>
+        </div>
+
+        <!-- Items Tab -->
+        <div id="items-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">إضافة صنف جديد</h2>
+                </div>
+                <form id="add-item-form" class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">اسم الصنف</label>
+                        <input type="text" id="item-name" class="form-input" placeholder="أدخل اسم الصنف" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">السعر لكل كيلو (ج.م)</label>
+                        <input type="number" id="item-price" class="form-input" placeholder="0.00" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary w-full">إضافة صنف</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">جميع الأصناف</h2>
+                </div>
+                <div class="table-container">
+                    <table id="items-table">
+                        <thead>
+                            <tr>
+                                <th>الرقم</th>
+                                <th>اسم الصنف</th>
+                                <th>السعر لكل كيلو (ج.م)</th>
+                                <th>تاريخ الإنشاء</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customers Tab -->
+        <div id="customers-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">إضافة عميل جديد</h2>
+                </div>
+                <form id="add-customer-form">
+                    <div class="grid grid-3">
+                        <div class="form-group">
+                            <label class="form-label">اسم العميل</label>
+                            <input type="text" id="customer-name" class="form-input" placeholder="أدخل اسم العميل"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">معلومات الاتصال</label>
+                            <input type="text" id="customer-contact" class="form-input" placeholder="رقم الهاتف أو البريد">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الرصيد الابتدائي (ج.م)</label>
+                            <input type="number" id="customer-balance" class="form-input" placeholder="0.00" value="0"
+                                step="0.01">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">إضافة عميل</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">جميع العملاء</h2>
+                </div>
+                <div class="table-container">
+                    <table id="customers-table">
+                        <thead>
+                            <tr>
+                                <th>الرقم</th>
+                                <th>الاسم</th>
+                                <th>الاتصال</th>
+                                <th>الرصيد (ج.م)</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Tab -->
+        <div id="insights-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">تقارير العملاء</h2>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">اختر العميل</label>
+                    <select id="insights-customer" class="form-select">
+                        <option value="">-- اختر عميل --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="insights-display" class="hidden">
+                <div class="grid grid-2 mb-2">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-orders">0</div>
+                        <div class="stat-label">إجمالي الطلبات</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-spent">0 ج.م</div>
+                        <div class="stat-label">إجمالي المشتريات</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-paid">0 ج.م</div>
+                        <div class="stat-label">إجمالي المدفوع</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-balance">0 ج.م</div>
+                        <div class="stat-label">الرصيد الحالي</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">الفواتير الأخيرة</h2>
+                    </div>
+                    <div class="table-container">
+                        <table id="recent-invoices-table">
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>التاريخ</th>
+                                    <th>الرصيد السابق</th>
+                                    <th>إجمالي الأصناف</th>
+                                    <th>المدفوع</th>
+                                    <th>الرصيد الجديد</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">سجل المدفوعات</h2>
+                    </div>
+                    <div class="table-container">
+                        <table id="payment-history-table">
+                            <thead>
+                                <tr>
+                                    <th>الرقم</th>
+                                    <th>التاريخ</th>
+                                    <th>المبلغ (ج.م)</th>
+                                    <th>ملاحظات</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alert-container"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+
+</html>
